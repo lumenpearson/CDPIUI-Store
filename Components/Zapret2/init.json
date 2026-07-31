@@ -1,0 +1,27 @@
+{
+    "store_id":"CSZTBN062",
+    "type":"component",
+    "name":"zapret2",
+    "short_name":"Zapret2",
+    "developer":"bol-van",
+    "icon":"$STATICIMAGE(Store/zapret2.png)",
+    "background":"#FFF122",
+    "stars":"5.1k",
+    "small_description":"$LOADDYNAMIC(Components/Zapret2/{LOC_CODE}/small_description.md)",
+    "description":"$LOADDYNAMIC(Components/Zapret2/{LOC_CODE}/description.md)",
+    "display_warning":true,
+    "warning_text":"$LOADDYNAMIC(Components/Zapret2/{LOC_CODE}/warn.md)",
+    "links":[
+        {"name":"repo", "url":"https://github.com/bol-van/zapret2"}
+    ],
+    "version_control":"git_only_last",
+    "version_control_link":"https://github.com/bol-van/zapret2",
+    "download_link":"https://github.com/bol-van/zapret-win-bundle/archive/refs/heads/master.zip",
+    "filetype":"archive",
+    "archive_root_folder":"zapret-win-bundle-master/zapret-winws/",
+    "target_executable_file":"winws2",
+    "after_install_actions":"$RUNSCRIPT(finish_component_setup, zapret2)",
+    "dependencies" : [],
+    "target_minversion":"0.6.5.0",
+    "target_maxversion":"NaN"
+}
