@@ -4,7 +4,7 @@
     "name":"zapret2",
     "short_name":"Zapret2",
     "developer":"bol-van",
-    "icon":"$STATICIMAGE(Store/zapret2.png)",
+    "icon":"$STATICIMAGE(Store/zapret2.ico)",
     "background":"#FFF122",
     "stars":"5.1k",
     "small_description":"$LOADDYNAMIC(Components/Zapret2/{LOC_CODE}/small_description.md)",
