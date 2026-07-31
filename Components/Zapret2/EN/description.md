@@ -1,5 +1,14 @@
-A standalone DPI countermeasure that doesn't require connecting to any third-party servers. It can help bypass blocking or slowdowns of HTTP(S) websites, and perform signature analysis of TCP and UDP protocols, for example, to block VPNs.
-The project is primarily aimed at low-power embedded devices – routers running OpenWrt. However, most of the functionality is available on Windows.
+A standalone DPI countermeasure that doesn't require connecting to any third-party servers. It can help bypass blocking or slowdowns of HTTP(S) websites, and signature analysis of TCP and UDP protocols, for example, to block VPNs. It can be used for partial transparent protocol obfuscation.
+
+The project is primarily aimed at low-power embedded devices—routers running OpenWrt. Traditional Linux systems, FreeBSD, OpenBSD, and Windows are supported. MacOS is not supported and is unlikely to be for technical reasons. In some cases, it is possible to independently adapt the solution to various firmware versions.
+
+## How does this differ from zapret1
+
+zapret2 is a further development of the zapret project. The problem with its core component, nfqws1, is that it is overloaded with options and, in the face of increasing tensions between regulators and users, does not provide sufficient flexibility in traffic control. Bypassing DPI requires increasingly subtle and specific actions that change over time, and old ones stop working.
+
+Strategies are programs that control the DPI attack scenario. In nfqws1, they are embedded in C code. Writing C code is not an easy task, requiring sufficient developer skill and time.
+
+nfqws2 retains virtually the same functionality—protocol detection, reassembly, decryption, profile management, hostlists, ipsets, and basic filtering. However, it completely loses the ability to independently influence traffic. Some of the "tricks" are transferred to the Lua scripting language.
 
 ## How it works
 

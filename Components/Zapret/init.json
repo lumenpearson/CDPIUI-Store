@@ -2,7 +2,7 @@
     "store_id":"CSZTBN012",
     "type":"component",
     "name":"zapret",
-    "short_name":"Zapret",
+    "short_name":"Zapret Legacy",
     "developer":"bol-van",
     "icon":"$STATICIMAGE(Store/zapret.png)",
     "background":"#FFF122",
