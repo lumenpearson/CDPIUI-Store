@@ -14,5 +14,7 @@
         "addons":"AddOns",
         "configs":"Configs",
         "subscriptions":"Subscriptions"
-    }
+    },
+
+    "kits_directory" : "ReadyKits"
 }

@@ -1,0 +1,14 @@
+{
+    "store_id": "RKZRTU001",
+    "name": "zapret1rtu",
+    "icon": "$STATICIMAGE(Store/zapret.png)",
+    "background": "#FFF122",
+    "small_description": "$LOADDYNAMIC(ReadyKits/Zapret1RTU/{LOC_CODE}/small_description.md)",
+    "description": "$LOADDYNAMIC(ReadyKits/Zapret1RTU/{LOC_CODE}/description.md)",
+    "items": [
+        "CSZTBN012",
+        "CSYOKS001",
+        "CSZEFL002",
+        "CSZTR1003"
+    ]
+}

@@ -1,0 +1,13 @@
+{
+    "store_id": "RKBRTU003",
+    "name": "byedpirtu",
+    "icon": "$STATICIMAGE(Store/byedpi.png)",
+    "background": "#0063B1",
+    "small_description": "$LOADDYNAMIC(ReadyKits/ByeDPIRTU/{LOC_CODE}/small_description.md)",
+    "description": "$LOADDYNAMIC(ReadyKits/ByeDPIRTU/{LOC_CODE}/description.md)",
+    "items": [
+        "CSBIHA024",
+        "ASPEWK002",
+        "ASGKOI001"
+    ]
+}

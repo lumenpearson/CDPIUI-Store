@@ -1,0 +1,12 @@
+{
+    "kits": [
+        "zapret1rtu",
+        "zapret2rtu",
+        "byedpirtu"
+    ],
+    "kits_directories": {
+        "zapret1rtu": "Zapret1RTU",
+        "zapret2rtu": "Zapret2RTU",
+        "byedpirtu": "ByeDPIRTU"
+    }
+}
