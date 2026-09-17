@@ -4,7 +4,7 @@
     "name":"irefilterlists",
     "short_name":"Re:filter – Ip",
     "developer":"1andrevich",
-    "icon":"$STATICIMAGE(Store/empty.png)",
+    "icon":"$STATICIMAGE(Store/Files/List.ico)",
     "background":"#FFF122",
     "stars":"1.2k",
     "small_description":"$LOADDYNAMIC(Subscriptions/iReFilterLists/{LOC_CODE}/small_description.md)",

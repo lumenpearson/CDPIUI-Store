@@ -4,7 +4,7 @@
     "name":"proxifyre",
     "short_name":"ProxiFyre",
     "developer":"wiresock",
-    "icon":"$STATICIMAGE(Store/empty.png)",
+    "icon":"$STATICIMAGE(Store/proxifyre.ico)",
     "background":"#107C10",
     "stars":"671",
     "small_description":"$LOADDYNAMIC(AddOns/ProxiFyre/{LOC_CODE}/small_description.md)",

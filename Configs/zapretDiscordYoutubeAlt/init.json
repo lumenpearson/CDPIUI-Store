@@ -4,7 +4,7 @@
     "name":"zapretdiscordyoutubealt",
     "short_name":"Zapret-Discord-Youtube by Remba",
     "developer":"remba321",
-    "icon":"$STATICIMAGE(Store/empty.png)",
+    "icon":"$STATICIMAGE(Store/Files/ConfigKit.ico)",
     "background":"#FFF122",
     "stars":"-",
     "small_description":"$LOADDYNAMIC(Configs/zapretDiscordYoutubeAlt/{LOC_CODE}/small_description.md)",

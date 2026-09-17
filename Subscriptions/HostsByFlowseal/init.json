@@ -4,7 +4,7 @@
     "name":"fwhosts",
     "short_name":"HOSTS from Flowseal",
     "developer":"Flowseal",
-    "icon":"$STATICIMAGE(Store/empty.png)",
+    "icon":"$STATICIMAGE(Store/Files/List.ico)",
     "background":"#FFF122",
     "stars":"27.7k",
     "small_description":"$LOADDYNAMIC(Subscriptions/HostsByFlowseal/{LOC_CODE}/small_description.md)",
