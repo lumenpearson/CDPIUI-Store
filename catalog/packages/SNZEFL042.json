@@ -1,0 +1,31 @@
+{
+  "actions": [
+    {
+      "kind": "apply-ip-list"
+    }
+  ],
+  "assets": [
+    {
+      "fileName": "ipsum.lst",
+      "sha256": "5812c97fd18e82e9df9ed259f3204d02542ede8d7db3467895f665451f550eab",
+      "size": 471886,
+      "slot": "primary",
+      "type": "lst",
+      "url": "https://github.com/1andrevich/Re-filter-lists/releases/download/25112026/ipsum.lst",
+      "version": "25112026"
+    }
+  ],
+  "author": "1andrevich",
+  "dependencies": [],
+  "id": "SNZEFL042",
+  "kind": "subscription",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "Re:filter – Ip",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/1andrevich/Re-filter-lists"
+}

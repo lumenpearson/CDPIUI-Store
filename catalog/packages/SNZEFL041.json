@@ -1,0 +1,31 @@
+{
+  "actions": [
+    {
+      "kind": "apply-domain-list"
+    }
+  ],
+  "assets": [
+    {
+      "fileName": "domains_all.lst",
+      "sha256": "6a3b4540a6bb280b7a5170c5659e9bb66832eadfe1d09592feffb6e8385109ab",
+      "size": 1333439,
+      "slot": "primary",
+      "type": "lst",
+      "url": "https://github.com/1andrevich/Re-filter-lists/releases/download/25112026/domains_all.lst",
+      "version": "25112026"
+    }
+  ],
+  "author": "1andrevich",
+  "dependencies": [],
+  "id": "SNZEFL041",
+  "kind": "subscription",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "Re:filter",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/1andrevich/Re-filter-lists"
+}

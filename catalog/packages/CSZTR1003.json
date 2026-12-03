@@ -1,0 +1,36 @@
+{
+  "actions": [
+    {
+      "kind": "import-preset"
+    }
+  ],
+  "assets": [
+    {
+      "fileName": "zdy-alt.zip",
+      "sha256": "2805e6405633e4154a915047cef5eb1b316373c98d8e626d5a942dfabaed5d04",
+      "size": 5787749,
+      "slot": "primary",
+      "type": "archive",
+      "url": "https://github.com/Storik4pro/zapret-discord-youtube-alt/releases/download/1.9.1/zdy-alt.zip",
+      "version": "1.9.1"
+    }
+  ],
+  "author": "remba321",
+  "dependencies": [
+    {
+      "id": "CSZTBN012",
+      "minimumVersion": "72.5"
+    }
+  ],
+  "id": "CSZTR1003",
+  "kind": "preset",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "Zapret-Discord-Youtube by Remba",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/Flowseal/zapret-discord-youtube/discussions/3423"
+}

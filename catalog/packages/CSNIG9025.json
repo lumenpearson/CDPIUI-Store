@@ -1,0 +1,46 @@
+{
+  "actions": [
+    {
+      "kind": "import-designer-annotation",
+      "slot": "annotation"
+    },
+    {
+      "executable": "nodpi.exe",
+      "kind": "register-component"
+    }
+  ],
+  "assets": [
+    {
+      "archiveRoot": "nodpi_v2.2_win_x64/",
+      "fileName": "nodpi_v2.2_win_x64.zip",
+      "sha256": "acbbbe336c3c26d4fd55756daeb6efcaa84ef4c4df6a14dfb641a90ae05a9b07",
+      "size": 9399733,
+      "slot": "primary",
+      "type": "archive",
+      "url": "https://github.com/GVCoder09/NoDPI/releases/download/v2.2/nodpi_v2.2_win_x64.zip",
+      "version": "v2.2"
+    },
+    {
+      "fileName": "latest.xml",
+      "sha256": "08406a5b7903f4c9ae945f758b23661ac6fd45992b53404f974b7b956cb62760",
+      "size": 4348,
+      "slot": "annotation",
+      "type": "xml",
+      "url": "https://raw.githubusercontent.com/GVCoder09/nodpi_site/fca111d421f90d09c2cfa28b8d9756d2e92788a5/api/v1/command-spec/latest.xml",
+      "version": "fca111d421f90d09c2cfa28b8d9756d2e92788a5"
+    }
+  ],
+  "author": "GVCoder09",
+  "dependencies": [],
+  "id": "CSNIG9025",
+  "kind": "component",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "NoDPI",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/GVCoder09/NoDPI"
+}

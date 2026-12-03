@@ -1,0 +1,32 @@
+{
+  "actions": [
+    {
+      "executable": "goodcheckgogo.exe",
+      "kind": "register-goodcheck"
+    }
+  ],
+  "assets": [
+    {
+      "fileName": "bin.zip",
+      "sha256": "e140c49eee8e84e66d2188e51829d21ac8f4f4b466fed26a5412f49425ae7cc9",
+      "size": 9320187,
+      "slot": "primary",
+      "type": "archive",
+      "url": "https://github.com/Storik4pro/GoodCheckGoGo/releases/download/0.8.5/bin.zip",
+      "version": "0.8.5"
+    }
+  ],
+  "author": "Ori",
+  "dependencies": [],
+  "id": "ASGKOI001",
+  "kind": "addon",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "GoodCheck",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/Storik4pro/GoodCheckGoGo"
+}

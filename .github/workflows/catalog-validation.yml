@@ -22,3 +22,22 @@ jobs:
           if [ -e catalog-assets-v1.json ]; then
             python3 -B scripts/validate_catalog.py validate .
           fi
+
+  catalog-v2:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Install TUF reference tools
+        run: |
+          python3 -m venv "$RUNNER_TEMP/store-tuf"
+          "$RUNNER_TEMP/store-tuf/bin/python" -m pip install -r requirements-tuf.txt
+      - name: Run typed-registry and TUF reference-client tests
+        run: |
+          "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_store_registry.py -v
+          "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_tuf_test_release.py -v
+      - name: Compile the registry and sign a disposable test fixture
+        run: |
+          "$RUNNER_TEMP/store-tuf/bin/python" -B scripts/compile_store_registry.py catalog "$RUNNER_TEMP/catalog-v2.json"
+          "$RUNNER_TEMP/store-tuf/bin/python" -B scripts/build_tuf_test_release.py "$RUNNER_TEMP/catalog-v2.json" "$RUNNER_TEMP/tuf-test-release"

@@ -1,0 +1,32 @@
+{
+  "actions": [
+    {
+      "executable": "TgWsProxy_windows.exe",
+      "kind": "register-component"
+    }
+  ],
+  "assets": [
+    {
+      "fileName": "TgWsProxy_windows.exe",
+      "sha256": "99d99d834b36b18dfc2ed98278af1dcc5480cb193397fe30e6e7dfbc05d6c228",
+      "size": 13484129,
+      "slot": "primary",
+      "type": "win32application",
+      "url": "https://github.com/Storik4pro/tg-ws-proxy/releases/download/v1.6.5/TgWsProxy_windows.exe",
+      "version": "v1.6.5"
+    }
+  ],
+  "author": "Flowseal",
+  "dependencies": [],
+  "id": "CSTYFL050",
+  "kind": "component",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "TG WS Proxy",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/Flowseal/tg-ws-proxy"
+}

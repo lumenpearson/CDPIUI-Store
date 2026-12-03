@@ -1,0 +1,36 @@
+{
+  "actions": [
+    {
+      "kind": "import-preset"
+    }
+  ],
+  "assets": [
+    {
+      "fileName": "YtDisBystro.zip",
+      "sha256": "5cdef2ff3bc5d6b44ac81b94d08bef46afa580789585adcb35c199cbeeb63e34",
+      "size": 658550,
+      "slot": "primary",
+      "type": "archive",
+      "url": "https://github.com/Storik4pro/YtDisBystro/releases/download/3.4/YtDisBystro.zip",
+      "version": "3.4"
+    }
+  ],
+  "author": "KDS",
+  "dependencies": [
+    {
+      "id": "CSZTBN012",
+      "minimumVersion": "71.4"
+    }
+  ],
+  "id": "CSYOKS001",
+  "kind": "preset",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "YtDisBystro",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/Storik4pro/YtDisBystro"
+}
