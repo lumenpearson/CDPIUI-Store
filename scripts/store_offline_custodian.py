@@ -1,4 +1,4 @@
-"""Generate and use one offline Ed25519 key for the initial Store TUF ceremony."""
+"""Generate and use one offline Ed25519 key for Store TUF signing."""
 
 import argparse
 from getpass import GetPassWarning, getpass
@@ -139,7 +139,11 @@ def generate_key(private_path: Path, public_path: Path) -> None:
         raise
 
 
-def read_signing_metadata(path: Path, role: str, expected_digest: str) -> Metadata:
+def read_signing_metadata(path: Path, role: str, expected_digest: str, *, version: int = 1) -> Metadata:
+    if type(version) is not int or version < 1:
+        raise ValueError("requested metadata version must be a positive integer")
+    if role == "root" and version != 1:
+        raise ValueError("root signing requires version 1")
     if not re.fullmatch(r"[0-9a-fA-F]{64}", expected_digest):
         raise ValueError("expected a 64-digit SHA-256 digest")
     raw = path.read_bytes()
@@ -151,15 +155,17 @@ def read_signing_metadata(path: Path, role: str, expected_digest: str) -> Metada
         raise ValueError("expected an unambiguous UTF-8 TUF metadata envelope") from error
     if metadata.signed.type != role:
         raise ValueError("metadata does not match the requested TUF role")
-    if type(metadata.signed.version) is not int or metadata.signed.version != 1:
-        raise ValueError("this initial ceremony requires metadata version 1")
+    if type(metadata.signed.version) is not int or metadata.signed.version != version:
+        raise ValueError(f"metadata does not match the requested version {version}")
     if "cdpiuiTestOnly" in metadata.signed.unrecognized_fields:
         raise ValueError("test-only metadata is ineligible for offline ceremony signatures")
     return metadata
 
 
-def sign_metadata(metadata_path: Path, private_path: Path, signature_path: Path, role: str, digest: str) -> None:
-    metadata = read_signing_metadata(metadata_path, role, digest)
+def sign_metadata(
+    metadata_path: Path, private_path: Path, signature_path: Path, role: str, digest: str, *, version: int = 1,
+) -> None:
+    metadata = read_signing_metadata(metadata_path, role, digest, version=version)
     try:
         payload = metadata.signed_bytes
     except SerializationError as error:
@@ -191,18 +197,22 @@ def main(argv: list[str] | None = None) -> int:
     keygen = commands.add_parser("keygen", help="create a private key and its public TUF key record")
     keygen.add_argument("private_encrypted_pem", type=Path)
     keygen.add_argument("public_key_json", type=Path)
-    sign = commands.add_parser("sign", help="sign verified version-one TUF metadata")
+    sign = commands.add_parser("sign", help="sign verified TUF metadata")
     sign.add_argument("metadata_json", type=Path)
     sign.add_argument("private_encrypted_pem", type=Path)
     sign.add_argument("signature_json", type=Path)
     sign.add_argument("--role", required=True, choices=ROLES)
     sign.add_argument("--sha256", required=True)
+    sign.add_argument("--version", type=int, default=1, help="expected metadata version (default 1, root limited to 1)")
     args = parser.parse_args(argv)
     try:
         if args.command == "keygen":
             generate_key(args.private_encrypted_pem, args.public_key_json)
         else:
-            sign_metadata(args.metadata_json, args.private_encrypted_pem, args.signature_json, args.role, args.sha256)
+            sign_metadata(
+                args.metadata_json, args.private_encrypted_pem, args.signature_json,
+                args.role, args.sha256, version=args.version,
+            )
     except (OSError, ValueError) as error:
         parser.exit(1, f"Offline custodian failed: {error}\n")
     return 0

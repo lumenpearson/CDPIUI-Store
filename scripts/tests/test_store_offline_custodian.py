@@ -44,11 +44,14 @@ class OfflineCustodianTests(unittest.TestCase):
             self.assertEqual(custodian.main(["keygen", str(self.private_path), str(self.public_path)]), 0)
         self.assertEqual(prompt.call_count, 2)
 
-    def sign_args(self, role, digest):
-        return [
+    def sign_args(self, role, digest, *, version=None):
+        args = [
             "sign", str(self.metadata_path), str(self.private_path), str(self.signature_path),
             "--role", role, "--sha256", digest,
         ]
+        if version is not None:
+            args += ["--version", str(version)]
+        return args
 
     def write_metadata(self, signed):
         raw = Metadata(signed).to_bytes()
@@ -150,6 +153,60 @@ class OfflineCustodianTests(unittest.TestCase):
                 public.verify_signature(Signature.from_dict(signature), Metadata.from_bytes(raw).signed_bytes)
                 self.assertEqual(self.metadata_path.read_bytes(), raw)
                 self.signature_path.unlink()
+
+    def test_explicit_higher_versions_sign_each_non_root_role(self):
+        self.generate()
+        key_record = json.loads(self.public_path.read_bytes())
+        public = SSlibKey.from_dict(key_record.pop("keyid"), key_record)
+        fixtures = (
+            Targets(version=3, expires=self.expiry), Snapshot(version=4, expires=self.expiry),
+            Timestamp(version=5, expires=self.expiry, snapshot_meta=MetaFile(4)),
+        )
+        for signed in fixtures:
+            with self.subTest(role=signed.type):
+                digest = self.write_metadata(signed)
+                raw = self.metadata_path.read_bytes()
+                with patch.object(custodian, "getpass", return_value=PASSPHRASE) as prompt:
+                    args = self.sign_args(signed.type, digest, version=signed.version)
+                    self.assertEqual(custodian.main(args), 0)
+                prompt.assert_called_once()
+                signature = Signature.from_dict(json.loads(self.signature_path.read_bytes()))
+                public.verify_signature(signature, Metadata.from_bytes(raw).signed_bytes)
+                self.assertEqual(self.metadata_path.read_bytes(), raw)
+                self.signature_path.unlink()
+
+    def test_explicit_version_rejects_mismatch_or_nonpositive_version_before_prompting(self):
+        digest = self.write_metadata(Targets(version=3, expires=self.expiry))
+        for version in (2, 0, -1):
+            with self.subTest(version=version), patch.object(custodian, "getpass") as prompt:
+                error = self.rejected(self.sign_args("targets", digest, version=version))
+                self.assertIn("version", error)
+                prompt.assert_not_called()
+                self.assertFalse(self.signature_path.exists())
+
+    def test_root_rotation_is_refused_even_when_version_matches(self):
+        self.generate()
+        key_record = json.loads(self.public_path.read_bytes())
+        public = SSlibKey.from_dict(key_record.pop("keyid"), key_record)
+        root = Root(version=2, expires=self.expiry)
+        root.add_key(public, "root")
+        digest = self.write_metadata(root)
+        with patch.object(custodian, "getpass") as prompt:
+            error = self.rejected(self.sign_args("root", digest, version=2))
+            self.assertIn("root signing requires version 1", error)
+        prompt.assert_not_called()
+        self.assertFalse(self.signature_path.exists())
+
+    def test_higher_version_retains_digest_and_test_only_checks(self):
+        digest = self.write_metadata(Snapshot(
+            version=2, expires=self.expiry, unrecognized_fields={"cdpiuiTestOnly": True},
+        ))
+        for supplied_digest, message in (("0" * 64, "SHA-256 differs"), (digest, "test-only metadata")):
+            with self.subTest(message=message), patch.object(custodian, "getpass") as prompt:
+                error = self.rejected(self.sign_args("snapshot", supplied_digest, version=2))
+                self.assertIn(message, error)
+                prompt.assert_not_called()
+                self.assertFalse(self.signature_path.exists())
 
     def test_rejects_bad_digest_wrong_role_noninitial_version_and_marked_test_root(self):
         cases = (

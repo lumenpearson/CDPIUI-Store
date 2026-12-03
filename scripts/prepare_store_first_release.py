@@ -56,7 +56,7 @@ def require_fields(value, expected, label):
         raise ValueError(f"invalid {label} fields")
 
 
-def parse_expiry(value):
+def parse_expiry(value, *, require_future=True):
     if not isinstance(value, str):
         raise ValueError("expiry must use YYYY-MM-DDTHH:MM:SSZ")
     try:
@@ -65,7 +65,7 @@ def parse_expiry(value):
         raise ValueError("expiry must use YYYY-MM-DDTHH:MM:SSZ") from error
     if expiry.strftime(UTC_FORMAT) != value:
         raise ValueError("expiry must use YYYY-MM-DDTHH:MM:SSZ")
-    if expiry <= datetime.now(timezone.utc):
+    if require_future and expiry <= datetime.now(timezone.utc):
         raise ValueError("metadata expiry must be in the future")
     return expiry
 
@@ -108,13 +108,21 @@ def check_root(root):
         public_key(key_id, record)
 
 
-def check_link(link, limit, *, metadata=False):
+def check_link(link, limit, *, metadata=False, first_release=True):
     require_fields(link, {"length", "hashes", "version"} if metadata else {"length", "hashes"}, "hash link")
     require_fields(link["hashes"], {"sha256"}, "hash link digest")
     if (type(link["length"]) is not int or not 1 <= link["length"] <= limit
-            or not is_hex(link["hashes"]["sha256"])
-            or (metadata and (type(link["version"]) is not int or link["version"] != FIRST_VERSION))):
-        raise ValueError("hash link requires exact length and SHA-256 for the first release")
+            or not is_hex(link["hashes"]["sha256"])):
+        raise ValueError("hash link requires exact length and SHA-256")
+    if metadata:
+        require_metadata_version(link["version"], first_release)
+
+
+def require_metadata_version(version, first_release):
+    if first_release and (type(version) is not int or version != FIRST_VERSION):
+        raise ValueError("only metadata version 1 is supported")
+    if type(version) is not int or version < 1:
+        raise ValueError("metadata version must be a positive integer")
 
 
 def parse_fragment(record):
@@ -124,7 +132,7 @@ def parse_fragment(record):
     return Signature.from_dict(record.copy())
 
 
-def load_metadata(path, expected_role=None):
+def load_metadata(path, expected_role=None, *, first_release=True, require_future=True):
     data, document = read_json(path)
     require_fields(document, {"signed", "signatures"}, "metadata envelope")
     payload = document["signed"]
@@ -132,11 +140,10 @@ def load_metadata(path, expected_role=None):
     if not isinstance(role, str) or role not in ROLE_FIELDS or (expected_role and role != expected_role):
         raise ValueError("unexpected metadata role")
     require_fields(payload, COMMON_FIELDS | ROLE_FIELDS[role], f"{role} metadata")
-    if type(payload["version"]) is not int or payload["version"] != FIRST_VERSION:
-        raise ValueError("only metadata version 1 is supported")
+    require_metadata_version(payload["version"], first_release)
     if not isinstance(payload["spec_version"], str) or not re.fullmatch(r"1\.[0-9]+\.[0-9]+", payload["spec_version"]):
         raise ValueError("expected a TUF 1.x specification version")
-    parse_expiry(payload["expires"])
+    parse_expiry(payload["expires"], require_future=require_future)
 
     if role == "root":
         check_root(payload)
@@ -146,7 +153,7 @@ def load_metadata(path, expected_role=None):
     else:
         child = "targets.json" if role == "snapshot" else "snapshot.json"
         require_fields(payload["meta"], {child}, f"{role} links")
-        check_link(payload["meta"][child], METADATA_LIMIT, metadata=True)
+        check_link(payload["meta"][child], METADATA_LIMIT, metadata=True, first_release=first_release)
 
     if not isinstance(document["signatures"], list):
         raise ValueError("expected a list of signatures")
@@ -220,6 +227,17 @@ def prepare_dependent(role, root_path, child_path, expires, output):
     write_metadata(output, Metadata(payload))
 
 
+def read_signature_fragments(fragment_paths):
+    signatures = {}
+    for path in fragment_paths:
+        _, record = read_json(path, 1024)
+        fragment = parse_fragment(record)
+        if fragment.keyid in signatures:
+            raise ValueError("duplicate detached signature keyid")
+        signatures[fragment.keyid] = fragment
+    return dict(sorted(signatures.items()))
+
+
 def combine(root_path, unsigned_path, output, fragment_paths):
     _, metadata = load_metadata(unsigned_path)
     if metadata.signatures:
@@ -231,14 +249,7 @@ def combine(root_path, unsigned_path, output, fragment_paths):
     else:
         verify_signatures(root.signed, root)
 
-    signatures = {}
-    for path in fragment_paths:
-        _, record = read_json(path, 1024)
-        fragment = parse_fragment(record)
-        if fragment.keyid in signatures:
-            raise ValueError("duplicate detached signature keyid")
-        signatures[fragment.keyid] = fragment
-    metadata.signatures = dict(sorted(signatures.items()))
+    metadata.signatures = read_signature_fragments(fragment_paths)
     verify_signatures(root.signed, metadata)
     write_metadata(output, metadata)
 
