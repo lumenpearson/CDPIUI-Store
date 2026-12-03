@@ -1,0 +1,88 @@
+name: "Новый материал / New material"
+description: "Предложить пресет, список, компонент или драйвер. / Submit a preset, list, component or driver."
+title: "[New material] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Добавьте название к заголовку. Заявка будет публичной. Указывайте общедоступные ссылки и данные, которые можно опубликовать. Проверка подскажет, какие поля нужно исправить.
+
+        Add the material name to the title. This issue is public. Share public URLs and information you can publish. The check will point out fields that need changes.
+  - type: input
+    id: material-name
+    attributes:
+      label: "Material name / Название материала"
+      placeholder: "Example Preset"
+    validations:
+      required: true
+  - type: dropdown
+    id: material-type
+    attributes:
+      label: "Material type / Тип материала"
+      options:
+        - "Preset / Пресет"
+        - "List / Список"
+        - "Component / Компонент"
+        - "Driver / Драйвер"
+    validations:
+      required: true
+  - type: input
+    id: author
+    attributes:
+      label: "Author / Автор"
+      description: "Имя для карточки. / Name to show on the card."
+    validations:
+      required: true
+  - type: input
+    id: project-url
+    attributes:
+      label: "Project URL / Ссылка на проект"
+      description: "Публичная HTTPS-страница проекта или автора. / Public HTTPS project or author page."
+    validations:
+      required: true
+  - type: input
+    id: license
+    attributes:
+      label: "License / Лицензия"
+      description: "Имя лицензии или ссылка на её условия. / License name or link to its terms."
+      placeholder: "MIT"
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version / Версия"
+      placeholder: "v1.2.0"
+    validations:
+      required: true
+  - type: input
+    id: download-url
+    attributes:
+      label: "Download URL / Ссылка на файл"
+      description: "Прямая публичная HTTPS-ссылка на файл этой версии. / Direct public HTTPS URL for this version's file."
+      placeholder: "https://downloads.example.org/preset/v1.2.0/preset.cdpiconfigpack"
+    validations:
+      required: true
+  - type: textarea
+    id: description
+    attributes:
+      label: "Description / Описание"
+      description: "Короткое описание для карточки на русском или английском. / A short card description in Russian or English."
+    validations:
+      required: true
+  - type: input
+    id: platforms
+    attributes:
+      label: "Windows platforms / Платформы Windows"
+      description: "Для компонентов и драйверов укажите поддерживаемые архитектуры. / For components and drivers, specify supported architectures."
+      placeholder: "x64, ARM64"
+  - type: textarea
+    id: installation
+    attributes:
+      label: "Installation / Установка"
+      description: "Для компонентов и драйверов опишите установщик, изменения системы и требуемые права. / For components and drivers, describe the installer, system changes and required privileges."
+  - type: input
+    id: sha256
+    attributes:
+      label: "SHA-256"
+      description: "Укажите хеш файла, если он известен. / Include the file hash if you know it."

@@ -1,0 +1,49 @@
+name: "Обновление материала / Update material"
+description: "Предложить новую версию опубликованного материала. / Submit a new version of an existing material."
+title: "[Material update] "
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Добавьте название материала к заголовку заявки. Заявка будет публичной. Для обновления используйте ID или ссылку на существующую карточку.
+
+        Add the material name to the issue title. This issue is public. To update a material, use its existing ID or card link.
+  - type: input
+    id: material
+    attributes:
+      label: "Material ID or URL / ID или ссылка на материал"
+      description: "ID из карточки каталога или публичная HTTPS-ссылка на неё. / Store ID or public HTTPS link to the current card."
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: "Version / Версия"
+      placeholder: "v1.3.0"
+    validations:
+      required: true
+  - type: input
+    id: download-url
+    attributes:
+      label: "Download URL / Ссылка на файл"
+      description: "Прямая публичная HTTPS-ссылка на файл новой версии. / Direct public HTTPS URL for the new version's file."
+      placeholder: "https://downloads.example.org/preset/v1.3.0/preset.cdpiconfigpack"
+    validations:
+      required: true
+  - type: textarea
+    id: changes
+    attributes:
+      label: "What changed / Что изменилось"
+      description: "Коротко опишите изменения, важные пользователям. / Describe the changes that matter to users."
+    validations:
+      required: true
+  - type: input
+    id: sha256
+    attributes:
+      label: "SHA-256"
+      description: "Укажите хеш файла, если он известен. / Include the file hash if you know it."
+  - type: textarea
+    id: compatibility
+    attributes:
+      label: "Install or license changes / Изменения установки или лицензии"
+      description: "Укажите изменения прав, установщика, издателя, лицензии или поддержки Windows. / List changes to privileges, installer, publisher, license or Windows support."

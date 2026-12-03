@@ -1,0 +1,92 @@
+name: Store author submissions
+
+on:
+  pull_request:
+    paths:
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/author-submissions.yml"
+      - "README.md"
+      - "docs/author-submissions.md"
+      - "scripts/validate_author_submission.py"
+      - "scripts/tests/test_author_submission.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/ISSUE_TEMPLATE/**"
+      - ".github/workflows/author-submissions.yml"
+      - "README.md"
+      - "docs/author-submissions.md"
+      - "scripts/validate_author_submission.py"
+      - "scripts/tests/test_author_submission.py"
+  issues:
+    types: [opened, edited, reopened]
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    if: github.event_name != 'issues'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: python3 -B -m unittest discover -s scripts/tests -p test_author_submission.py -v
+
+  feedback:
+    if: >-
+      github.event_name == 'issues' &&
+      (startsWith(github.event.issue.title, '[New material]') ||
+       startsWith(github.event.issue.title, '[Material update]') ||
+       contains(github.event.issue.body, '### Material name / Название материала') ||
+       contains(github.event.issue.body, '### Material ID or URL / ID или ссылка на материал') ||
+       startsWith(github.event.changes.title.from, '[New material]') ||
+       startsWith(github.event.changes.title.from, '[Material update]') ||
+       contains(github.event.changes.body.from, '### Material name / Название материала') ||
+       contains(github.event.changes.body.from, '### Material ID or URL / ID или ссылка на материал'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      issues: write
+    concurrency:
+      group: store-author-submission-${{ github.event.issue.number }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check current submission and update feedback
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE_NUMBER: ${{ github.event.issue.number }}
+        run: |
+          set -euo pipefail
+          [[ "$ISSUE_NUMBER" =~ ^[0-9]+$ ]]
+          issue="repos/$GITHUB_REPOSITORY/issues/$ISSUE_NUMBER"
+          input="$RUNNER_TEMP/store-author-issue.json"
+          report="$RUNNER_TEMP/store-author-feedback.md"
+          gh api "$issue" > "$input"
+          python3 -B scripts/validate_author_submission.py "$input" > "$report"
+
+          comment_id="$(gh api --paginate "$issue/comments?per_page=100" --jq '
+            .[] | select(.user.login == "github-actions[bot]" and
+              (.body | startswith("<!-- cdpiui-store-author-check -->"))) | .id
+          ' | awk 'NR == 1 { print }')"
+          if [[ ! -s "$report" ]]; then
+            [[ -n "$comment_id" ]] || exit 0
+            printf '%s\n' '<!-- cdpiui-store-author-check -->' '### Проверка заявки / Submission check' '' \
+              '**Форма заявки больше не распознаётся / Submission form no longer recognized**' '' \
+              'Верните заголовки полей из формы, чтобы повторить проверку. / Restore the form field headings to run the check again.' > "$report"
+          fi
+          if [[ -z "$comment_id" ]]; then
+            gh api --method POST "$issue/comments" -F "body=@$report" --silent
+          else
+            comment="repos/$GITHUB_REPOSITORY/issues/comments/$comment_id"
+            previous="$RUNNER_TEMP/store-author-previous.json"
+            gh api "$comment" > "$previous"
+            if ! python3 -c 'import json, pathlib, sys; saved = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))["body"]; current = pathlib.Path(sys.argv[2]).read_text(encoding="utf-8"); sys.exit(saved.rstrip() != current.rstrip())' "$previous" "$report"; then
+              gh api --method PATCH "$comment" -F "body=@$report" --silent
+            fi
+          fi
