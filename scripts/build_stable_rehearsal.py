@@ -1,9 +1,10 @@
-"""Build two local TUF rehearsal views around exact stable catalog bytes."""
+"""Build local TUF rehearsal views around exact stable catalog bytes."""
 
 import argparse
 from datetime import datetime, timedelta, timezone
 import json
 from pathlib import Path
+import shutil
 
 from securesystemslib.signer import CryptoSigner
 from tuf.api.metadata import MetaFile, Metadata, Root, Signed, Snapshot, TargetFile, Targets, Timestamp
@@ -37,9 +38,21 @@ def signed_by_quorum(payload: Signed, signers: list[CryptoSigner]) -> bytes:
     return metadata.to_bytes()
 
 
-def build_stable_rehearsal(catalog_path: Path, output: Path) -> None:
+def write_timestamp(path, version, expiry, snapshot_link, signer):
+    timestamp = Timestamp(version=version, expires=expiry, snapshot_meta=snapshot_link)
+    path.write_bytes(signed_bytes(timestamp, signer))
+
+
+def build_stable_rehearsal(catalog_path: Path, output: Path, *, next_catalog_path: Path | None = None) -> None:
     catalog = catalog_path.read_bytes()
     require_stable_catalog(catalog)
+    next_catalog = catalog
+    if next_catalog_path is not None:
+        next_catalog = next_catalog_path.read_bytes()
+        require_stable_catalog(next_catalog)
+        if next_catalog == catalog:
+            raise ValueError("the next catalog must change the signed target bytes")
+
     now = datetime.now(timezone.utc).replace(microsecond=0)
     root = Root(
         version=1, expires=now + timedelta(days=30), consistent_snapshot=True,
@@ -55,45 +68,55 @@ def build_stable_rehearsal(catalog_path: Path, output: Path) -> None:
         for signer in role_signers:
             root.add_key(signer.public_key, role)
     root_bytes = signed_by_quorum(root, signers["root"])
+    timestamp_signer = signers["timestamp"][0]
 
-    target_info = TargetFile.from_data(TARGET_NAME, catalog, HASH_ALGORITHMS)
-    digest = target_info.hashes["sha256"]
     output.mkdir()
-    for version in (1, 2):
-        targets = Targets(version=version, expires=now + timedelta(days=7), targets={TARGET_NAME: target_info})
+    for version, payload in ((1, catalog), (2, next_catalog)):
+        target = TargetFile.from_data(TARGET_NAME, payload, HASH_ALGORITHMS)
+        targets = Targets(version=version, expires=now + timedelta(days=7), targets={TARGET_NAME: target})
         targets_bytes = signed_by_quorum(targets, signers["targets"])
         snapshot = Snapshot(
             version=version, expires=now + timedelta(days=3),
-            meta={"targets.json": MetaFile.from_data(targets.version, targets_bytes, HASH_ALGORITHMS)},
+            meta={"targets.json": MetaFile.from_data(version, targets_bytes, HASH_ALGORITHMS)},
         )
         snapshot_bytes = signed_bytes(snapshot, signers["snapshot"][0])
-        timestamp = Timestamp(
-            version=version, expires=now + timedelta(days=1),
-            snapshot_meta=MetaFile.from_data(snapshot.version, snapshot_bytes, HASH_ALGORITHMS),
-        )
-        timestamp_bytes = signed_bytes(timestamp, signers["timestamp"][0])
+        snapshot_link = MetaFile.from_data(version, snapshot_bytes, HASH_ALGORITHMS)
 
+        updating = next_catalog_path is not None and version == 2
         view = output / f"v{version}"
-        targets_dir = view / "targets"
-        metadata_dir = view / "metadata"
-        targets_dir.mkdir(parents=True)
-        metadata_dir.mkdir()
-        (targets_dir / f"{digest}.{TARGET_NAME}").write_bytes(catalog)
-        (metadata_dir / "1.root.json").write_bytes(root_bytes)
-        (metadata_dir / f"{version}.targets.json").write_bytes(targets_bytes)
-        (metadata_dir / f"{version}.snapshot.json").write_bytes(snapshot_bytes)
-        (metadata_dir / "timestamp.json").write_bytes(timestamp_bytes)
+        metadata = view / "metadata"
+        if updating:
+            shutil.copytree(output / "v1", view)
+        else:
+            (view / "targets").mkdir(parents=True)
+            metadata.mkdir()
+            (metadata / "1.root.json").write_bytes(root_bytes)
+
+        digest = target.hashes["sha256"]
+        (view / "targets" / f"{digest}.{TARGET_NAME}").write_bytes(payload)
+        (metadata / f"{version}.targets.json").write_bytes(targets_bytes)
+        (metadata / f"{version}.snapshot.json").write_bytes(snapshot_bytes)
+        if updating:
+            shutil.copytree(view, output / "v2-staged")
+        write_timestamp(metadata / "timestamp.json", version, now + timedelta(days=1), snapshot_link, timestamp_signer)
+
+        if updating:
+            refreshed = output / "v2-refreshed"
+            shutil.copytree(view, refreshed)
+            write_timestamp(refreshed / "metadata" / "timestamp.json", 3, now + timedelta(days=2),
+                            snapshot_link, timestamp_signer)
 
     (output / "trusted-root.json").write_bytes(root_bytes)
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("catalog", type=Path, help="compiled stable catalog JSON file")
+    parser.add_argument("catalog", type=Path, help="first compiled stable catalog JSON file")
     parser.add_argument("output", type=Path, help="new local directory for test-only artifacts")
+    parser.add_argument("--next-catalog", type=Path, help="different stable catalog for the update and renewal rehearsal")
     args = parser.parse_args()
     try:
-        build_stable_rehearsal(args.catalog, args.output)
+        build_stable_rehearsal(args.catalog, args.output, next_catalog_path=args.next_catalog)
     except (OSError, ValueError) as error:
         parser.exit(1, f"TUF stable rehearsal failed: {error}\n")
     print(f"Created test-only stable TUF rehearsal at {args.output}")

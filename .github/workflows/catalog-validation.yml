@@ -38,6 +38,7 @@ jobs:
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_store_registry.py -v
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_tuf_test_release.py -v
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_stable_release.py -v
+          "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_store_release_renewal.py -v
       - name: Verify the offline first-release ceremony
         run: |
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_store_offline_custodian.py -v
