@@ -203,6 +203,40 @@ class CatalogTests(unittest.TestCase):
                 "ReadyKits/init.json", "catalog-assets-v1.json",
             })
 
+    def test_signed_exclusion_removes_item_but_preserves_the_legacy_source(self):
+        excluded = {**self.item, "store_id": "ITEM2", "name": "withheld"}
+        excluded.pop("after_install_actions")
+        self.category["items"].append("withheld")
+        self.category["items_directories"]["withheld"] = "Withheld"
+        self.write("Components/init.json", self.category)
+        self.write("Components/Withheld/init.json", excluded)
+        self.write("catalog-assets-v1.json", {
+            "schemaVersion": 1,
+            "assets": [{**self.asset, "archiveRoot": "pinned-package/bin/"}],
+            "excludedItems": {"ITEM2": "A verified compatible vendor release is unavailable."},
+        })
+        result = self.run_catalog(
+            "build", "--catalog-id", "test-store", "--sequence", "1",
+            "--expires-at", "2099-01-01T00:00:00Z", "--output", str(self.output),
+        )
+        self.assertEqual(result.returncode, 0, result.stderr)
+        with zipfile.ZipFile(self.output / "catalog-v1.zip") as snapshot:
+            self.assertNotIn("Components/Withheld/init.json", snapshot.namelist())
+            self.assertEqual(json.loads(snapshot.read("Components/init.json"))["items"], ["example"])
+            item = json.loads(snapshot.read("Components/Example/init.json"))
+            self.assertEqual(item["archive_root_folder"], "pinned-package/bin/")
+        self.assertNotIn("archive_root_folder", json.loads((self.root / "Components/Example/init.json").read_bytes()))
+        self.assertTrue((self.root / "Components/Withheld/init.json").exists())
+        self.assertIn("ITEM2 primary", self.run_catalog("inventory").stdout)
+
+    def test_exclusion_cannot_leave_a_dangling_kit(self):
+        self.write("ReadyKits/init.json", {"kits": ["example"], "kits_directories": {"example": "Example"}})
+        self.write("ReadyKits/Example/init.json", {"store_id": "KIT1", "items": ["ITEM1"]})
+        self.write("catalog-assets-v1.json", {
+            "schemaVersion": 1, "assets": [], "excludedItems": {"ITEM1": "Vendor review pending."},
+        })
+        self.assert_rejected("missing kit item ITEM1")
+
     def test_build_rejects_an_expired_catalog(self):
         result = self.run_catalog(
             "build", "--catalog-id", "test-store", "--sequence", "1",

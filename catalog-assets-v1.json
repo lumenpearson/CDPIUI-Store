@@ -1,0 +1,165 @@
+{
+  "schemaVersion": 1,
+  "excludedItems": {
+    "CSSIXC048": "The last compatible Windows executable predates a current upstream security fix. Reassess after an updated compatible Windows asset is published."
+  },
+  "assets": [
+    {
+      "storeId": "ASGKOI001",
+      "slot": "primary",
+      "version": "0.8.5",
+      "url": "https://github.com/Storik4pro/GoodCheckGoGo/releases/download/0.8.5/bin.zip",
+      "fileName": "bin.zip",
+      "size": 9320187,
+      "sha256": "e140c49eee8e84e66d2188e51829d21ac8f4f4b466fed26a5412f49425ae7cc9"
+    },
+    {
+      "storeId": "ASPEWK002",
+      "slot": "file-1",
+      "version": "v2.1.2",
+      "url": "https://github.com/wiresock/proxifyre/releases/download/v2.1.2/ProxiFyre-v2.1.2-x64-signed.zip",
+      "fileName": "ProxiFyre-v2.1.2-x64-signed.zip",
+      "size": 1352434,
+      "sha256": "9d4ee28fd35bf22100d35d77f4c5bd9ba19abd2df8681026ada695c2fe5b9ee4"
+    },
+    {
+      "storeId": "ASPEWK002",
+      "slot": "file-2",
+      "version": "v3.6.1",
+      "url": "https://github.com/wiresock/ndisapi/releases/download/v3.6.1/tools_bin_x64.zip",
+      "fileName": "tools_bin_x64.zip",
+      "size": 1792943,
+      "sha256": "3a974bf929f04bbadb1e6b3d8e63e2d4e793a676726e36ec53383daeef93b19d"
+    },
+    {
+      "storeId": "ASPEWK002",
+      "slot": "file-3",
+      "version": "3.6.1.1",
+      "url": "https://github.com/wiresock/ndisapi/releases/download/v3.6.1/Windows.Packet.Filter.3.6.1.1.x64.msi",
+      "fileName": "Windows.Packet.Filter.3.6.1.1.x64.msi",
+      "size": 843776,
+      "sha256": "cc41c7c9a7a03bd83cd39e1a1a0e5b9256a11d1a31c21809dcae8a5dd6658c27",
+      "publisherCertificateSha256": "a09f01679b590ef637341dc874fb846581caecff0571036493ac42f4ff9ce335"
+    },
+    {
+      "storeId": "ASPEWK002",
+      "slot": "file-4",
+      "version": "14.44.35211.0",
+      "url": "https://download.visualstudio.microsoft.com/download/pr/3d45ef10-4d79-4d96-ba6f-3b0615ee9602/CC0FF0EB1DC3F5188AE6300FAEF32BF5BEEBA4BDD6E8E445A9184072096B713B/VC_redist.x64.exe",
+      "fileName": "VC_redist.x64.exe",
+      "size": 25635768,
+      "sha256": "cc0ff0eb1dc3f5188ae6300faef32bf5beeba4bdd6e8e445a9184072096b713b",
+      "publisherCertificateSha256": "e4ab39116a7dc57d073164eb1c840b1fb8334a8c920b92efafea19112dce643b"
+    },
+    {
+      "storeId": "CSBIHA024",
+      "slot": "primary",
+      "version": "v0.17.3",
+      "url": "https://github.com/hufrea/byedpi/releases/download/v0.17.3/byedpi-17.3-x86_64-w64.zip",
+      "fileName": "byedpi-17.3-x86_64-w64.zip",
+      "size": 69809,
+      "sha256": "70d2c94147193cb915f9c6eb5144b8d404dacbcfa90bda2383b6b211afafa456"
+    },
+    {
+      "storeId": "CSGIVS036",
+      "slot": "primary",
+      "version": "0.2.2",
+      "url": "https://github.com/ValdikSS/GoodbyeDPI/releases/download/0.2.2/goodbyedpi-0.2.2.zip",
+      "fileName": "goodbyedpi-0.2.2.zip",
+      "size": 635551,
+      "sha256": "00a2f8b99cd817f8c7fc4c449033015f039d18af213de78cb66bf202277c0628"
+    },
+    {
+      "storeId": "CSNIG9025",
+      "slot": "primary",
+      "version": "v2.2",
+      "url": "https://github.com/GVCoder09/NoDPI/releases/download/v2.2/nodpi_v2.2_win_x64.zip",
+      "fileName": "nodpi_v2.2_win_x64.zip",
+      "size": 9399733,
+      "sha256": "acbbbe336c3c26d4fd55756daeb6efcaa84ef4c4df6a14dfb641a90ae05a9b07"
+    },
+    {
+      "storeId": "CSNIG9025",
+      "slot": "annotation",
+      "version": "fca111d421f90d09c2cfa28b8d9756d2e92788a5",
+      "url": "https://raw.githubusercontent.com/GVCoder09/nodpi_site/fca111d421f90d09c2cfa28b8d9756d2e92788a5/api/v1/command-spec/latest.xml",
+      "fileName": "latest.xml",
+      "size": 4348,
+      "sha256": "08406a5b7903f4c9ae945f758b23661ac6fd45992b53404f974b7b956cb62760"
+    },
+    {
+      "storeId": "CSTYFL050",
+      "slot": "primary",
+      "version": "v1.6.5",
+      "url": "https://github.com/Storik4pro/tg-ws-proxy/releases/download/v1.6.5/TgWsProxy_windows.exe",
+      "fileName": "TgWsProxy_windows.exe",
+      "size": 13484129,
+      "sha256": "99d99d834b36b18dfc2ed98278af1dcc5480cb193397fe30e6e7dfbc05d6c228"
+    },
+    {
+      "storeId": "CSYOKS001",
+      "slot": "primary",
+      "version": "3.4",
+      "url": "https://github.com/Storik4pro/YtDisBystro/releases/download/3.4/YtDisBystro.zip",
+      "fileName": "YtDisBystro.zip",
+      "size": 658550,
+      "sha256": "5cdef2ff3bc5d6b44ac81b94d08bef46afa580789585adcb35c199cbeeb63e34"
+    },
+    {
+      "storeId": "CSZEFL002",
+      "slot": "primary",
+      "version": "1.10.3",
+      "url": "https://github.com/Storik4pro/zapret-discord-youtube/releases/download/1.10.3/zapret-discord-youtube.zip",
+      "fileName": "zapret-discord-youtube.zip",
+      "size": 165629,
+      "sha256": "6011a757c9755cc27b8026f2ccc823a0a6c3045df8efc5853624f4c5b085e86a"
+    },
+    {
+      "storeId": "CSZTR1003",
+      "slot": "primary",
+      "version": "1.9.1",
+      "url": "https://github.com/Storik4pro/zapret-discord-youtube-alt/releases/download/1.9.1/zdy-alt.zip",
+      "fileName": "zdy-alt.zip",
+      "size": 5787749,
+      "sha256": "2805e6405633e4154a915047cef5eb1b316373c98d8e626d5a942dfabaed5d04"
+    },
+    {
+      "storeId": "CSZTBN012",
+      "slot": "primary",
+      "version": "72.12",
+      "url": "https://github.com/bol-van/zapret-win-bundle/archive/caf11b2d799325453e7eb9faa7217f771a268bfb.zip",
+      "fileName": "caf11b2d799325453e7eb9faa7217f771a268bfb.zip",
+      "size": 19516422,
+      "sha256": "4dd25ea5b2da5ffd7648de56febfddb900633f9c3561db6a717ff4bb7dc02b1c",
+      "archiveRoot": "zapret-win-bundle-caf11b2d799325453e7eb9faa7217f771a268bfb/zapret-winws/"
+    },
+    {
+      "storeId": "CSZTBN062",
+      "slot": "primary",
+      "version": "1.0.8",
+      "url": "https://github.com/bol-van/zapret-win-bundle/archive/caf11b2d799325453e7eb9faa7217f771a268bfb.zip",
+      "fileName": "caf11b2d799325453e7eb9faa7217f771a268bfb.zip",
+      "size": 19516422,
+      "sha256": "4dd25ea5b2da5ffd7648de56febfddb900633f9c3561db6a717ff4bb7dc02b1c",
+      "archiveRoot": "zapret-win-bundle-caf11b2d799325453e7eb9faa7217f771a268bfb/zapret-winws/"
+    },
+    {
+      "storeId": "SNZEFL041",
+      "slot": "primary",
+      "version": "25112026",
+      "url": "https://github.com/1andrevich/Re-filter-lists/releases/download/25112026/domains_all.lst",
+      "fileName": "domains_all.lst",
+      "size": 1333439,
+      "sha256": "6a3b4540a6bb280b7a5170c5659e9bb66832eadfe1d09592feffb6e8385109ab"
+    },
+    {
+      "storeId": "SNZEFL042",
+      "slot": "primary",
+      "version": "25112026",
+      "url": "https://github.com/1andrevich/Re-filter-lists/releases/download/25112026/ipsum.lst",
+      "fileName": "ipsum.lst",
+      "size": 471886,
+      "sha256": "5812c97fd18e82e9df9ed259f3204d02542ede8d7db3467895f665451f550eab"
+    }
+  ]
+}

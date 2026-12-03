@@ -315,10 +315,72 @@ def validate_asset(asset, key, file_type):
         raise CatalogError(f"{context}: expected a SHA-256 publisher certificate fingerprint")
 
 
-def validate_lock(files, required):
-    document = read_object(files, LOCK_PATH)
+def json_bytes(document):
+    return (json.dumps(document, ensure_ascii=False, indent=2, sort_keys=True) + "\n").encode("utf-8")
+
+
+def project_signed_catalog(files, document):
+    exclusions = document.get("excludedItems", {})
+    if not isinstance(exclusions, dict) or any(
+        not IDENTIFIER.fullmatch(store_id) or not isinstance(reason, str) or not reason.strip()
+        for store_id, reason in exclusions.items()
+    ):
+        raise CatalogError("expected excluded item IDs with a reason for each")
     assets = document.get("assets")
-    if set(document) != {"schemaVersion", "assets"}:
+    roots = {}
+    if isinstance(assets, list):
+        for asset in assets:
+            if not isinstance(asset, dict) or "archiveRoot" not in asset:
+                continue
+            store_id, root = asset.get("storeId"), asset["archiveRoot"]
+            if (
+                not isinstance(store_id, str) or store_id in roots or asset.get("slot") != "primary"
+                or not isinstance(root, str) or not root.endswith("/")
+                or not all(plain_leaf(part) for part in root[:-1].split("/"))
+            ):
+                raise CatalogError("invalid or duplicate signed archive root")
+            roots[store_id] = root
+    if not exclusions and not roots:
+        return files
+
+    result = files.copy()
+    catalog = read_object(files, "init.json")
+    excluded = set()
+    changed_roots = set()
+    for category_path in mapped_names(catalog, "categories", "categories_directory"):
+        category_name = f"{category_path}/init.json"
+        category = read_object(files, category_name)
+        category_changed = False
+        for name in list(category["items"]):
+            directory = category["items_directories"][name]
+            item_prefix = f"{category_path}/{directory}/"
+            item_path = item_prefix + "init.json"
+            item = read_object(files, item_path)
+            store_id = item["store_id"]
+            if store_id in exclusions:
+                category["items"].remove(name)
+                del category["items_directories"][name]
+                for filename in files:
+                    if filename.startswith(item_prefix):
+                        del result[filename]
+                excluded.add(store_id)
+                category_changed = True
+            elif store_id in roots:
+                if item.get("filetype", "").casefold() not in {"archive", "configpack", "signedzip"}:
+                    raise CatalogError(f"{store_id}: archive root requires an archive download")
+                item["archive_root_folder"] = roots[store_id]
+                result[item_path] = json_bytes(item)
+                changed_roots.add(store_id)
+        if category_changed:
+            result[category_name] = json_bytes(category)
+    if excluded != set(exclusions) or changed_roots != set(roots):
+        raise CatalogError("an excluded item or signed archive root does not match a published item")
+    return result
+
+
+def validate_lock(document, required):
+    assets = document.get("assets")
+    if set(document) - {"schemaVersion", "assets", "excludedItems"}:
         raise CatalogError("unexpected asset list fields")
     if type(document.get("schemaVersion")) is not int or document["schemaVersion"] != 1 or not isinstance(assets, list):
         raise CatalogError("expected schemaVersion 1 and an assets array")
@@ -326,7 +388,7 @@ def validate_lock(files, required):
     for asset in assets:
         if not isinstance(asset, dict):
             raise CatalogError("expected an asset object")
-        if set(asset) - {"storeId", "slot", "version", "url", "fileName", "size", "sha256", "publisherCertificateSha256"}:
+        if set(asset) - {"storeId", "slot", "version", "url", "fileName", "size", "sha256", "publisherCertificateSha256", "archiveRoot"}:
             raise CatalogError("unexpected asset fields")
         key = (asset.get("storeId"), asset.get("slot"))
         if not all(isinstance(part, str) for part in key):
@@ -397,7 +459,10 @@ def main():
                 print(f"{store_id} {slot}")
             print(f"{len(required)} required assets")
         else:
-            validate_lock(files, required)
+            lock_document = read_object(files, LOCK_PATH)
+            files = project_signed_catalog(files, lock_document)
+            required = required_assets(files)
+            validate_lock(lock_document, required)
             if args.command == "build":
                 build(files, args)
             print(f"Validated {len(required)} assets")

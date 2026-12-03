@@ -4,7 +4,7 @@ The signed channel binds each catalog release to its exact catalog files and dow
 
 ## Catalog files and the asset list
 
-Prepare a candidate directory with the existing `init.json` and catalog directories. Add `catalog-assets-v1.json` with integer `schemaVersion` set to 1 and an `assets` array. Use the same names already visible in the catalog. Remove excluded cards from the candidate's category lists and review the dependent kits and items.
+Prepare a candidate directory with the existing `init.json` and catalog directories. Add `catalog-assets-v1.json` with integer `schemaVersion` set to 1 and an `assets` array. Use the same names already visible in the catalog. Use optional `excludedItems` to record an item ID and a reason when the Windows asset cannot be approved. The producer removes excluded cards and their files from the signed snapshot only. It rejects dependencies or kits that still point to those cards. An archive entry can specify `archiveRoot` in its primary slot when the fixed download has a different archive prefix. The producer applies the prefix only in the signed snapshot.
 
 Every reachable download has one entry for its `storeId` and `slot`.
 
@@ -44,4 +44,4 @@ Sign the exact descriptor bytes with a detached DER CMS signature using SHA‑25
 
 Qualify the Store producer and a test signature in the fork. Verify a Windows client candidate against the signed fork catalog before selecting the new source. For upstream delivery, the Store PR and official signed catalog precede the client PR and activation. Keep the current catalog format available during the agreed client transition. The client must verify the descriptor, its signer, freshness and the exact archive before consuming it. Preserve an installed component if its proposed replacement fails validation.
 
-The producer PR prepares the contract and tools. Vendor package approval, signed release publication and installed Windows acceptance are tracked under [the Store security work](https://github.com/lumenpearson/cdpiui/issues/38). [Publisher policy](https://github.com/lumenpearson/cdpiui/issues/326) and [package custody](https://github.com/lumenpearson/cdpiui/issues/87) supply the remaining installed acceptance.
+See [the first vendor evidence record](store-candidate-v1-evidence.md) for the approved byte set and limits. Catalog publication and installed Windows acceptance are tracked under [Store issue #2](https://github.com/lumenpearson/CDPIUI-Store/issues/2) and [the client Store security work](https://github.com/lumenpearson/cdpiui/issues/38). [Publisher policy](https://github.com/lumenpearson/cdpiui/issues/326) and [package custody](https://github.com/lumenpearson/cdpiui/issues/87) supply the remaining installed acceptance.
