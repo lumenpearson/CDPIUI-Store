@@ -186,13 +186,36 @@ def dependencies_of(record, packages):
     return result
 
 
-def compile_catalog(root, channel):
+def select_records(records, requested, kind, *, required=False):
+    if not isinstance(requested, list) or not all(isinstance(record_id, str) for record_id in requested):
+        raise CatalogError(f"selection {kind} IDs must be a list of strings")
+    if required and not requested:
+        raise CatalogError(f"selection requires at least one {kind}")
+    selected_ids = set(requested)
+    if len(selected_ids) != len(requested):
+        raise CatalogError(f"selection has duplicate {kind} IDs")
+    unknown_ids = selected_ids - records.keys()
+    if unknown_ids:
+        raise CatalogError(f"selection has unknown {kind} {', '.join(sorted(unknown_ids))}")
+    return {record_id: record for record_id, record in records.items() if record_id in selected_ids}
+
+
+def compile_catalog(root, channel, *, selection=None):
     if channel not in {"test", "stable"}:
         raise CatalogError("unknown release channel")
+    if selection is not None and channel != "stable":
+        raise CatalogError("selection requires the stable channel")
     packages = read_records(root / "packages", required=True)
     collections = read_records(root / "collections", required=False)
     if packages.keys() & collections.keys():
         raise CatalogError("package and collection share a record id")
+    if selection is not None:
+        profile = read_object({selection.name: selection.read_bytes()}, selection.name)
+        if set(profile) != {"packages", "collections"}:
+            raise CatalogError("selection requires packages and collections fields")
+        packages = select_records(packages, profile["packages"], "package", required=True)
+        collections = select_records(collections, profile["collections"], "collection")
+
     graph = TopologicalSorter()
     for store_id, record in packages.items():
         try:
@@ -231,9 +254,10 @@ def main():
     parser.add_argument("registry", type=Path)
     parser.add_argument("output", type=Path, help="new output file")
     parser.add_argument("--channel", choices=("test", "stable"), default="test")
+    parser.add_argument("--selection", type=Path, help="explicit package and collection IDs for the stable channel")
     args = parser.parse_args()
     try:
-        catalog = compile_catalog(args.registry, args.channel)
+        catalog = compile_catalog(args.registry, args.channel, selection=args.selection)
         with args.output.open("xb") as output:
             output.write(json_bytes(catalog))
     except (OSError, ValueError) as error:
