@@ -10,7 +10,7 @@ from threading import Thread
 import unittest
 
 try:
-    from tuf.api.exceptions import LengthOrHashMismatchError
+    from tuf.api.exceptions import DownloadHTTPError, LengthOrHashMismatchError
 except ModuleNotFoundError as error:
     if error.name != "tuf":
         raise
@@ -19,7 +19,7 @@ except ModuleNotFoundError as error:
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from build_stable_rehearsal import build_stable_rehearsal
-from verify_store_release import verify_release
+from verify_store_release import validate_root, verify_release
 
 
 CATALOG = b'{"schemaVersion":2,"channel":"stable","packages":[{"id":"CSBIHA024"}],"collections":[]}\n'
@@ -75,6 +75,26 @@ class StableReleaseTests(unittest.TestCase):
         self.trust_digest = "0" * 64
         with self.assertRaisesRegex(ValueError, "independent pin"):
             self.verify()
+
+    def test_public_bootstrap_version_must_exist_on_both_origins(self):
+        (self.mirror_dir / "v2" / "metadata" / "1.root.json").unlink()
+        with self.assertRaises(DownloadHTTPError):
+            self.verify()
+
+    def test_numbered_public_root_must_match_the_pin_byte_for_byte(self):
+        path = self.mirror_dir / "v2" / "metadata" / "1.root.json"
+        data = path.read_bytes()
+        path.write_bytes(b" " + data[:-1])
+        with self.assertRaisesRegex(ValueError, "independently pinned root"):
+            self.verify()
+
+    def test_root_rejects_noncanonical_key_encoding(self):
+        marker = b'"public":"'
+        offset = self.trust.index(marker) + len(marker)
+        encoded = self.trust[offset:offset + 64]
+        data = self.trust[:offset] + encoded.upper() + self.trust[offset + 64:]
+        with self.assertRaisesRegex(ValueError, "canonical Ed25519"):
+            validate_root(data, rehearsal=True)
 
     def test_altered_mirror_target_is_refused(self):
         path = self.mirror_dir / "v2" / "targets" / f"{sha256(CATALOG).hexdigest()}.catalog-v2.json"
