@@ -1,0 +1,41 @@
+{
+  "channel": "stable",
+  "collections": [],
+  "packages": [
+    {
+      "actions": [
+        {
+          "executable": "ciadpi.exe",
+          "kind": "register-component"
+        }
+      ],
+      "assets": [
+        {
+          "fileName": "byedpi-17.3-x86_64-w64.zip",
+          "sha256": "70d2c94147193cb915f9c6eb5144b8d404dacbcfa90bda2383b6b211afafa456",
+          "size": 69809,
+          "slot": "primary",
+          "type": "archive",
+          "url": "https://github.com/hufrea/byedpi/releases/download/v0.17.3/byedpi-17.3-x86_64-w64.zip",
+          "version": "v0.17.3"
+        }
+      ],
+      "author": "hufrea",
+      "dependencies": [],
+      "id": "CSBIHA024",
+      "kind": "component",
+      "license": {
+        "references": [
+          "https://github.com/hufrea/byedpi/blob/7efde1b1296eaaa187b70e951894dde17527489c/LICENSE"
+        ],
+        "review": "reviewed"
+      },
+      "name": "ByeDPI",
+      "platforms": [
+        "windows-x64"
+      ],
+      "sourceUrl": "https://github.com/hufrea/byedpi"
+    }
+  ],
+  "schemaVersion": 2
+}
