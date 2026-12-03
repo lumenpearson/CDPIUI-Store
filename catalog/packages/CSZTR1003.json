@@ -25,7 +25,10 @@
   "id": "CSZTR1003",
   "kind": "preset",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/Flowseal/zapret-discord-youtube/blob/1.9.1/LICENSE.txt",
+      "https://github.com/basil00/WinDivert/blob/v2.2.2/LICENSE"
+    ],
     "review": "pending"
   },
   "name": "Zapret-Discord-Youtube by Remba",

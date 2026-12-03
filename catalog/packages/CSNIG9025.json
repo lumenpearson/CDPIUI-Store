@@ -35,7 +35,9 @@
   "id": "CSNIG9025",
   "kind": "component",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/GVCoder09/NoDPI/blob/4454b4b1050956fb7e9f1d6c3d73fdf898b03556/LICENSE"
+    ],
     "review": "pending"
   },
   "name": "NoDPI",
