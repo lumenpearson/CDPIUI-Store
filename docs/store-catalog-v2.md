@@ -41,6 +41,8 @@ The compiler defaults to `test`. Stable compilation requires a recorded license 
 
 ## Release and mirror acceptance
 
+See the [production signing proposal](store-v2-release-signing.md) for role custody, publication order, rotation and recovery.
+
 1. Record the source commit, reviewed asset identities, catalog digest and expected package set. Validate the reference client from a clean cache and from an existing trusted cache.
 2. Agree on the production key holders, signature thresholds and recovery process. Establish a separate production root, bind trust through a reviewed client release, record role versions, and exercise rotation, revocation, expired metadata and replay recovery before issuing a stable release.
 3. Publish one verified release to the primary and independent mirror, with targets and versioned metadata available before the newest timestamp. Fetch and verify the externally served bytes at both addresses with the same trusted root. Record exact URLs, hashes and observed expiry. Mirror third-party payload bytes only where redistribution was approved.
