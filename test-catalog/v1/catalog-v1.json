@@ -1,0 +1,10 @@
+{
+  "archive": {
+    "sha256": "9a995f4c8e4962e61fa7bae1b3204434555b73c59154e3b5d611f8c3ff3b4911",
+    "size": 57420
+  },
+  "catalogId": "lumenpearson-store-test",
+  "expiresAtUtc": "2026-12-17T00:00:00Z",
+  "schemaVersion": 1,
+  "sequence": 1
+}
