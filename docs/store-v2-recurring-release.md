@@ -41,11 +41,11 @@ python -B scripts/store_offline_custodian.py sign timestamp-v2.unsigned.json PRI
 python -B scripts/prepare_store_update.py combine @storeCheckpoint timestamp-v2.unsigned.json 2.snapshot.json timestamp.v2.json timestamp-v2.signature.json --targets 2.targets.json
 ```
 
-Publish the exact resulting bytes as `metadata/timestamp.json` last at both origins. Verify both releases with the independent [two-origin verifier](store-v2-first-stable.md#verify-the-signed-release), specifying the expected version of every role. Save the verified result and the exact signed timestamp with the new ledger entry.
+Publish the exact resulting bytes as `metadata/timestamp.json` last at both origins. Verify both releases with the independent [two-origin verifier](store-v2-first-stable.md#verify-the-signed-release), specifying the expected version of every role. Save the verified result and the exact signed timestamp with the new ledger entry. For the cross-origin warm-cache check, use `--previous` while the previous release is still valid. If it has expired, verify the recovery release with clean caches and record any warm-cache result separately using a cache saved while the prior release was valid. The command cannot recreate that trusted cache from expired metadata.
 
 ## Renew only the timestamp
 
-Confirm both public origins still serve the same authorized snapshot, targets and catalog. Use the current accepted signed checkpoint in `$storeCheckpoint`, including its current timestamp digest. Use the exact same signed snapshot as the child. In this example the current timestamp is version `2`, and the renewed one is `3`. Set the new expiry within the lifetime of the trusted root, snapshot and targets. Renew those dependencies as part of a full release if their expiry cannot accommodate the next timestamp.
+Confirm both public origins still serve the same authorized snapshot, targets and catalog. Use the current accepted signed checkpoint in `$storeCheckpoint`, including its current timestamp digest. Use the exact same signed snapshot as the child. In this example the current timestamp is version `2`, and the renewed one is `3`. Follow the signing policy: refresh at least daily while healthy, with a timestamp lifetime of up to 48 hours, capped by the expiry of the trusted root, snapshot and targets. Renew those dependencies as part of a full release if their expiry cannot accommodate the next timestamp.
 
 ```powershell
 python -B scripts/prepare_store_update.py timestamp @storeCheckpoint 2.snapshot.json 3 TIMESTAMP_EXPIRY_UTC timestamp-v3.unsigned.json --renew

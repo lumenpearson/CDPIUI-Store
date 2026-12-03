@@ -21,7 +21,7 @@ python -m pip install -r requirements-tuf.txt
 python -B scripts/verify_store_release.py stable-candidate.json trusted-root.json EXPECTED_ROOT_SHA256 PRIMARY_HTTPS_BASE MIRROR_HTTPS_BASE --versions ROOT TARGETS SNAPSHOT TIMESTAMP
 ```
 
-The verifier uses the pinned TUF implementation on both origins, rejects redirects, checks byte equality and matches the expected role versions and catalog bytes. It confirms the public numbered bootstrap root matches the independent pin on both hosts and requires canonical Ed25519 keys for the current release policy. Its receipt includes catalog and metadata digests, role expiry and observation time. For a subsequent release, add `--previous PREVIOUS_PRIMARY_BASE PREVIOUS_MIRROR_BASE` when both previous release paths are retained. The verifier then updates a previously trusted cache from the other origin in each direction and compares those results with clean caches.
+The verifier uses the pinned TUF implementation on both origins, rejects redirects, checks byte equality and matches the expected role versions and catalog bytes. It confirms the public numbered bootstrap root matches the independent pin on both hosts and requires canonical Ed25519 keys for the current release policy. Its receipt includes catalog and metadata digests, role expiry and observation time. For a subsequent release, add `--previous PREVIOUS_PRIMARY_BASE PREVIOUS_MIRROR_BASE` when both previous release paths are retained and their metadata is still valid. The verifier then updates a previously trusted cache from the other origin in each direction and compares those results with clean caches.
 
 ## Rehearse without production keys
 
