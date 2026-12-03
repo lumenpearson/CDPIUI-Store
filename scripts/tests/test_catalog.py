@@ -96,6 +96,17 @@ class CatalogTests(unittest.TestCase):
         })
         self.assert_rejected("version-specific HTTPS URL")
 
+    def test_case_variant_duplicate_json_member_is_rejected(self):
+        self.write("Components/Example/init.json", {**self.item, "FileType": "archive"})
+        self.assert_rejected("duplicate JSON key FileType")
+
+    def test_case_variant_optional_manifest_field_is_rejected(self):
+        self.write("Components/Example/init.json", {
+            **self.item,
+            "Before_Install_Actions": "$RUNSCRIPT(download_easy_designer_annotation_file, https://example.com/v1/commands.xml)",
+        })
+        self.assert_rejected("use canonical field name before_install_actions")
+
     def test_missing_asset_is_rejected(self):
         self.write_lock()
         self.assert_rejected("missing asset ITEM1/primary")

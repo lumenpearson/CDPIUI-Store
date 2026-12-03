@@ -56,11 +56,20 @@ def plain_leaf(value):
 
 def unique_object(pairs):
     result = {}
+    keys = set()
     for key, value in pairs:
-        if key in result:
+        folded = key.casefold()
+        if folded in keys:
             raise CatalogError(f"duplicate JSON key {key}")
+        keys.add(folded)
         result[key] = value
     return result
+
+
+def require_canonical_fields(document, known_fields):
+    for name in document:
+        if name != name.casefold() and name.casefold() in known_fields:
+            raise CatalogError(f"use canonical field name {name.casefold()}")
 
 
 def read_object(files, name):
@@ -174,6 +183,7 @@ def add_asset(assets, key, file_type):
 
 def required_assets(files):
     root = read_object(files, "init.json")
+    require_canonical_fields(root, {"categories", "categories_directory", "kits_directory", "localized_strings_directory"})
     ids = set()
     items = {}
     assets = {}
@@ -181,11 +191,16 @@ def required_assets(files):
         if category_path not in STORE_DIRECTORIES:
             raise CatalogError(f"unsupported category directory {category_path}")
         category = read_object(files, f"{category_path}/init.json")
+        require_canonical_fields(category, {"store_id", "type", "items", "items_directories"})
         add_id(ids, category)
         if category.get("type") not in ("basic_category", "second_category"):
             raise CatalogError(f"{category_path}: unsupported category type")
         for directory in mapped_names(category, "items", "items_directories"):
             item = read_object(files, f"{category_path}/{directory}/init.json")
+            require_canonical_fields(item, {
+                "store_id", "name", "type", "version_control", "files_to_download", "filetype",
+                "before_install_actions", "after_install_actions", "dependencies",
+            })
             store_id = add_id(ids, item)
             if not isinstance(item.get("name"), str) or not item["name"].strip():
                 raise CatalogError(f"{store_id}: missing item name")
@@ -198,6 +213,7 @@ def required_assets(files):
                 for index, download in enumerate(downloads, start=1):
                     if not isinstance(download, dict):
                         raise CatalogError(f"{store_id}: invalid download entry")
+                    require_canonical_fields(download, {"type"})
                     add_asset(assets, (store_id, f"file-{index}"), download.get("type"))
             elif mode in ("git", "git_only_last", "subscription"):
                 add_asset(assets, (store_id, "primary"), item.get("filetype"))
@@ -224,8 +240,10 @@ def required_assets(files):
     if kit_path != "ReadyKits":
         raise CatalogError("unsupported kit directory")
     kits = read_object(files, f"{kit_path}/init.json")
+    require_canonical_fields(kits, {"kits", "kits_directories"})
     for directory in mapped_names(kits, "kits", "kits_directories"):
         kit = read_object(files, f"{kit_path}/{directory}/init.json")
+        require_canonical_fields(kit, {"store_id", "items"})
         store_id = add_id(ids, kit)
         members = kit.get("items")
         if not isinstance(members, list) or not members:
@@ -300,12 +318,16 @@ def validate_asset(asset, key, file_type):
 def validate_lock(files, required):
     document = read_object(files, LOCK_PATH)
     assets = document.get("assets")
+    if set(document) != {"schemaVersion", "assets"}:
+        raise CatalogError("unexpected asset list fields")
     if type(document.get("schemaVersion")) is not int or document["schemaVersion"] != 1 or not isinstance(assets, list):
         raise CatalogError("expected schemaVersion 1 and an assets array")
     seen = set()
     for asset in assets:
         if not isinstance(asset, dict):
             raise CatalogError("expected an asset object")
+        if set(asset) - {"storeId", "slot", "version", "url", "fileName", "size", "sha256", "publisherCertificateSha256"}:
+            raise CatalogError("unexpected asset fields")
         key = (asset.get("storeId"), asset.get("slot"))
         if not all(isinstance(part, str) for part in key):
             raise CatalogError("expected storeId and slot in every asset")
