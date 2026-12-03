@@ -39,10 +39,11 @@ jobs:
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_tuf_test_release.py -v
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_stable_release.py -v
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_store_release_renewal.py -v
-      - name: Verify the offline first-release ceremony
+      - name: Verify offline first and recurring releases
         run: |
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_store_offline_custodian.py -v
           "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_prepare_store_first_release.py -v
+          "$RUNNER_TEMP/store-tuf/bin/python" -B -m unittest discover -s scripts/tests -p test_prepare_store_update.py -v
       - name: Compile the registry and sign a disposable test fixture
         run: |
           "$RUNNER_TEMP/store-tuf/bin/python" -B scripts/compile_store_registry.py catalog "$RUNNER_TEMP/catalog-v2.json"
