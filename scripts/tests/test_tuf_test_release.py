@@ -190,6 +190,9 @@ class TufTestReleaseTests(unittest.TestCase):
         replacement_signers = [CryptoSigner.generate_ed25519() for _ in range(3)]
         root_bytes, previous_timestamp_signer, timestamp_path = self.prepare_timestamp_fixture(previous_signers, 2)
         timestamp = Metadata.from_file(timestamp_path)
+        fast_forward_version = 50_000
+        release_version = 2
+        timestamp.signed.version = fast_forward_version
         timestamp.sign(previous_timestamp_signer)
         timestamp.to_file(timestamp_path)
         base = self.serve(self.output)
@@ -215,6 +218,16 @@ class TufTestReleaseTests(unittest.TestCase):
         cached_root = self.client / "root.json"
         cached_timestamp = self.client / "timestamp.json"
         previous_timestamp_bytes = cached_timestamp.read_bytes()
+        self.assertEqual(Metadata.from_bytes(previous_timestamp_bytes).signed.version, fast_forward_version)
+
+        # A lower timestamp is rejected while the original root and role key are trusted.
+        timestamp.signed.version = release_version
+        timestamp.sign(previous_timestamp_signer)
+        timestamp.to_file(timestamp_path)
+        with self.assertRaises(BadVersionNumberError):
+            self.updater(base, bootstrap=None).refresh()
+        self.assertEqual(cached_timestamp.read_bytes(), previous_timestamp_bytes)
+        timestamp_path.write_bytes(previous_timestamp_bytes)
 
         def publish_candidate(signers):
             candidate.signatures.clear()
@@ -237,7 +250,7 @@ class TufTestReleaseTests(unittest.TestCase):
                 self.assertEqual(cached_timestamp.read_bytes(), previous_timestamp_bytes)
 
         publish_candidate(previous_signers[:2] + replacement_signers[:2])
-        timestamp.signed.version = 2
+        timestamp.signed.version = release_version
         timestamp.sign(replacement_timestamp_signer)
         timestamp.to_file(timestamp_path)
         updater = self.updater(base, bootstrap=None)
@@ -247,7 +260,7 @@ class TufTestReleaseTests(unittest.TestCase):
         replacement_timestamp_bytes = timestamp_path.read_bytes()
         self.assertEqual(cached_timestamp.read_bytes(), replacement_timestamp_bytes)
 
-        timestamp.signed.version = 3
+        timestamp.signed.version = fast_forward_version + 1
         timestamp.sign(previous_timestamp_signer)
         timestamp.to_file(timestamp_path)
         with self.assertRaises(UnsignedMetadataError):
