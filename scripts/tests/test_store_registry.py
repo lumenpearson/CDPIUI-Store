@@ -61,10 +61,21 @@ class StoreRegistryTests(unittest.TestCase):
         self.assertEqual(result.returncode, expected, result.stdout + result.stderr)
         return result
 
-    def rejected(self, message):
-        result = self.compile(expected=1)
+    def rejected(self, message, *args):
+        result = self.compile(*args, expected=1)
         self.assertIn(message, result.stderr)
         self.assertFalse(self.output.exists())
+
+    def review(self, package):
+        package["license"] = {
+            "review": "reviewed", "references": ["https://github.com/example/example/blob/v1.2.0/LICENSE"],
+        }
+        self.save(self.packages / f"{package['id']}.json", package)
+
+    def selection(self, packages, collections):
+        path = self.root / "stable-selection.json"
+        self.save(path, {"packages": packages, "collections": collections})
+        return str(path)
 
     def test_compiles_neutral_typed_test_catalog(self):
         self.compile()
@@ -155,12 +166,76 @@ class StoreRegistryTests(unittest.TestCase):
         self.rejected("invalid archive root")
 
     def test_stable_accepts_recorded_license_reference(self):
-        self.package["license"] = {
-            "review": "reviewed", "references": ["https://github.com/example/example/blob/v1.2.0/LICENSE"],
-        }
-        self.save(self.packages / "EXAMPLE01.json", self.package)
+        self.review(self.package)
         self.compile("--channel", "stable")
         self.assertEqual(json.loads(self.output.read_text())["channel"], "stable")
+
+    def test_stable_selection_emits_only_requested_reviewed_packages(self):
+        self.review(self.package)
+        pending = component("EXAMPLE02")
+        self.save(self.packages / "EXAMPLE02.json", pending)
+        selection = self.selection(["EXAMPLE01"], [])
+        self.rejected("EXAMPLE02: license review is pending", "--channel", "stable")
+
+        self.compile("--channel", "stable", "--selection", selection)
+        first = self.output.read_bytes()
+        self.assertEqual(json.loads(first), {
+            "schemaVersion": 2, "channel": "stable", "packages": [self.package], "collections": [],
+        })
+        self.output.unlink()
+        self.compile("--channel", "stable", "--selection", selection)
+        self.assertEqual(self.output.read_bytes(), first)
+
+    def test_stable_selection_accepts_a_complete_collection(self):
+        self.review(self.package)
+        other = component("EXAMPLE02")
+        self.review(other)
+        self.package["dependencies"] = [{"id": "EXAMPLE02", "minimumVersion": "1.2.0"}]
+        self.save(self.packages / "EXAMPLE01.json", self.package)
+        collection = {"id": "COLLECTION01", "name": "Example kit", "items": ["EXAMPLE02", "EXAMPLE01"]}
+        self.save(self.collections / "COLLECTION01.json", collection)
+        selection = self.selection(["EXAMPLE02", "EXAMPLE01"], ["COLLECTION01"])
+
+        self.compile("--channel", "stable", "--selection", selection)
+
+        catalog = json.loads(self.output.read_bytes())
+        self.assertEqual(catalog["packages"], [self.package, other])
+        self.assertEqual(catalog["collections"], [collection])
+
+    def test_stable_selection_rejects_pending_selected_package(self):
+        selection = self.selection(["EXAMPLE01"], [])
+        self.rejected("EXAMPLE01: license review is pending", "--channel", "stable", "--selection", selection)
+
+    def test_stable_selection_rejects_omitted_dependency(self):
+        self.package["dependencies"] = [{"id": "EXAMPLE02", "minimumVersion": "1.2.0"}]
+        self.review(self.package)
+        self.review(component("EXAMPLE02"))
+        selection = self.selection(["EXAMPLE01"], [])
+        self.rejected("EXAMPLE01: unknown package EXAMPLE02", "--channel", "stable", "--selection", selection)
+
+    def test_stable_selection_rejects_omitted_collection_member(self):
+        self.review(self.package)
+        self.review(component("EXAMPLE02"))
+        selection = self.selection(["EXAMPLE02"], ["COLLECTION01"])
+        self.rejected("unknown package EXAMPLE01", "--channel", "stable", "--selection", selection)
+
+    def test_stable_selection_rejects_invalid_package_and_collection_lists(self):
+        cases = (
+            ([], [], "at least one package"),
+            (["EXAMPLE01", "EXAMPLE01"], [], "duplicate package"),
+            (["UNKNOWN01"], [], "unknown package UNKNOWN01"),
+            (["EXAMPLE01"], ["COLLECTION01", "COLLECTION01"], "duplicate collection"),
+            (["EXAMPLE01"], ["UNKNOWN01"], "unknown collection UNKNOWN01"),
+            ([None], [], "package IDs must be a list of strings"),
+        )
+        for packages, collections, message in cases:
+            with self.subTest(packages=packages, collections=collections):
+                selection = self.selection(packages, collections)
+                self.rejected(message, "--channel", "stable", "--selection", selection)
+
+    def test_test_channel_refuses_selection(self):
+        selection = self.selection(["EXAMPLE01"], [])
+        self.rejected("selection requires the stable channel", "--selection", selection)
 
 
 if __name__ == "__main__":
