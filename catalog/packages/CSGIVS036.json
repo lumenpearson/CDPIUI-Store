@@ -1,0 +1,33 @@
+{
+  "actions": [
+    {
+      "executable": "goodbyedpi.exe",
+      "kind": "register-component"
+    }
+  ],
+  "assets": [
+    {
+      "archiveRoot": "goodbyedpi-0.2.2/x86_64/",
+      "fileName": "goodbyedpi-0.2.2.zip",
+      "sha256": "00a2f8b99cd817f8c7fc4c449033015f039d18af213de78cb66bf202277c0628",
+      "size": 635551,
+      "slot": "primary",
+      "type": "archive",
+      "url": "https://github.com/ValdikSS/GoodbyeDPI/releases/download/0.2.2/goodbyedpi-0.2.2.zip",
+      "version": "0.2.2"
+    }
+  ],
+  "author": "ValdikSS",
+  "dependencies": [],
+  "id": "CSGIVS036",
+  "kind": "component",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "GoodbyeDPI",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/ValdikSS/GoodbyeDPI"
+}

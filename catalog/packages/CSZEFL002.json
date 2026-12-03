@@ -1,0 +1,36 @@
+{
+  "actions": [
+    {
+      "kind": "import-preset"
+    }
+  ],
+  "assets": [
+    {
+      "fileName": "zapret-discord-youtube.zip",
+      "sha256": "6011a757c9755cc27b8026f2ccc823a0a6c3045df8efc5853624f4c5b085e86a",
+      "size": 165629,
+      "slot": "primary",
+      "type": "archive",
+      "url": "https://github.com/Storik4pro/zapret-discord-youtube/releases/download/1.10.3/zapret-discord-youtube.zip",
+      "version": "1.10.3"
+    }
+  ],
+  "author": "Flowseal",
+  "dependencies": [
+    {
+      "id": "CSZTBN012",
+      "minimumVersion": "71.2"
+    }
+  ],
+  "id": "CSZEFL002",
+  "kind": "preset",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "Zapret-Discord-Youtube",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/Flowseal/zapret-discord-youtube"
+}

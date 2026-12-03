@@ -1,0 +1,33 @@
+{
+  "actions": [
+    {
+      "executable": "winws2.exe",
+      "kind": "register-component"
+    }
+  ],
+  "assets": [
+    {
+      "archiveRoot": "zapret-win-bundle-caf11b2d799325453e7eb9faa7217f771a268bfb/zapret-winws/",
+      "fileName": "caf11b2d799325453e7eb9faa7217f771a268bfb.zip",
+      "sha256": "4dd25ea5b2da5ffd7648de56febfddb900633f9c3561db6a717ff4bb7dc02b1c",
+      "size": 19516422,
+      "slot": "primary",
+      "type": "archive",
+      "url": "https://github.com/bol-van/zapret-win-bundle/archive/caf11b2d799325453e7eb9faa7217f771a268bfb.zip",
+      "version": "1.0.8"
+    }
+  ],
+  "author": "bol-van",
+  "dependencies": [],
+  "id": "CSZTBN062",
+  "kind": "component",
+  "license": {
+    "references": [],
+    "review": "pending"
+  },
+  "name": "Zapret2",
+  "platforms": [
+    "windows-x64"
+  ],
+  "sourceUrl": "https://github.com/bol-van/zapret2"
+}
