@@ -60,9 +60,9 @@ class TufTestReleaseTests(unittest.TestCase):
         self.addCleanup(server.shutdown)
         return f"http://127.0.0.1:{server.server_port}"
 
-    def updater(self, base, bootstrap):
+    def updater(self, base, bootstrap, *, cache=None):
         return Updater(
-            str(self.client), f"{base}/metadata/", target_base_url=f"{base}/targets/",
+            str(self.client if cache is None else cache), f"{base}/metadata/", target_base_url=f"{base}/targets/",
             bootstrap=bootstrap,
         )
 
@@ -267,6 +267,71 @@ class TufTestReleaseTests(unittest.TestCase):
             self.updater(base, bootstrap=None).refresh()
         self.assertEqual(cached_root.read_bytes(), candidate_path.read_bytes())
         self.assertEqual(cached_timestamp.read_bytes(), replacement_timestamp_bytes)
+
+    def test_planned_rotation_stages_dual_signatures_before_root_cutover(self):
+        previous_root_signers = [CryptoSigner.generate_ed25519() for _ in range(3)]
+        replacement_root_signers = [CryptoSigner.generate_ed25519() for _ in range(3)]
+        previous_root, previous_timestamp_signer, timestamp_path = self.prepare_timestamp_fixture(previous_root_signers, 2)
+        replacement_timestamp_signer = CryptoSigner.generate_ed25519()
+
+        timestamp = Metadata.from_file(timestamp_path)
+        timestamp.sign(previous_timestamp_signer)
+        timestamp.to_file(timestamp_path)
+        base = self.serve(self.output)
+        self.updater(base, bootstrap=previous_root).refresh()
+
+        timestamp.signed.version = 2
+        timestamp.sign(previous_timestamp_signer)
+        timestamp.sign(replacement_timestamp_signer, append=True)
+        staged_timestamp = timestamp.to_bytes()
+        timestamp_path.write_bytes(staged_timestamp)
+        self.updater(base, bootstrap=None).refresh()
+        self.assertEqual((self.client / "root.json").read_bytes(), previous_root)
+        self.assertEqual((self.client / "timestamp.json").read_bytes(), staged_timestamp)
+
+        candidate = Metadata.from_bytes(previous_root)
+        candidate.signed.version = 2
+        for role, signers in (("root", replacement_root_signers), ("timestamp", [replacement_timestamp_signer])):
+            for key_id in list(candidate.signed.roles[role].keyids):
+                candidate.signed.revoke_key(key_id, role)
+            for signer in signers:
+                candidate.signed.add_key(signer.public_key, role)
+        candidate.signatures.clear()
+        for signer in previous_root_signers[:2] + replacement_root_signers[:2]:
+            candidate.sign(signer, append=True)
+        replacement_root = candidate.to_bytes()
+        (self.output / "metadata" / "2.root.json").write_bytes(replacement_root)
+
+        clean_previous, clean_replacement = self.workspace / "clean-previous", self.workspace / "clean-replacement"
+        clean_previous.mkdir()
+        clean_replacement.mkdir()
+        cases = ((self.client, None), (clean_previous, previous_root), (clean_replacement, replacement_root))
+        for cache, bootstrap in cases:
+            with self.subTest(cache=cache.name):
+                updater = self.updater(base, bootstrap, cache=cache)
+                updater.refresh()
+                target = updater.get_targetinfo(TARGET)
+                self.assertIsNotNone(target)
+                downloaded = self.workspace / f"verified-{cache.name}.json"
+                updater.download_target(target, str(downloaded))
+                self.assertEqual(downloaded.read_bytes(), CATALOG)
+                self.assertEqual((cache / "root.json").read_bytes(), replacement_root)
+                self.assertEqual((cache / "timestamp.json").read_bytes(), staged_timestamp)
+
+        timestamp.signed.version = 3
+        timestamp.sign(replacement_timestamp_signer)
+        timestamp.to_file(timestamp_path)
+        self.updater(base, bootstrap=None).refresh()
+        announced_timestamp = timestamp_path.read_bytes()
+        self.assertEqual((self.client / "timestamp.json").read_bytes(), announced_timestamp)
+
+        timestamp.signed.version = 4
+        timestamp.sign(previous_timestamp_signer)
+        timestamp.to_file(timestamp_path)
+        with self.assertRaises(UnsignedMetadataError):
+            self.updater(base, bootstrap=None).refresh()
+        self.assertEqual((self.client / "root.json").read_bytes(), replacement_root)
+        self.assertEqual((self.client / "timestamp.json").read_bytes(), announced_timestamp)
 
     def test_cli_rejects_inputs_outside_version_two_test_channel(self):
         cases = {
