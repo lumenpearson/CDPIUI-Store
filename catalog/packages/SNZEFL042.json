@@ -20,7 +20,9 @@
   "id": "SNZEFL042",
   "kind": "subscription",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/1andrevich/Re-filter-lists/blob/b58e0732d19807b8341a4aa6c3ac48f1b14b5735/LICENSE"
+    ],
     "review": "pending"
   },
   "name": "Re:filter – Ip",

@@ -22,7 +22,11 @@
   "id": "CSZTBN012",
   "kind": "component",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/bol-van/zapret/blob/5cc46a9815b00e97401b1459984dff44abfec411/docs/LICENSE.txt",
+      "https://github.com/basil00/WinDivert/blob/v2.2.2/LICENSE",
+      "https://cygwin.com/licensing.html"
+    ],
     "review": "pending"
   },
   "name": "Zapret Legacy",

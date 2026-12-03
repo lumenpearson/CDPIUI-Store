@@ -25,7 +25,9 @@
   "id": "CSZEFL002",
   "kind": "preset",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/Flowseal/zapret-discord-youtube/blob/1.10.3/LICENSE.txt"
+    ],
     "review": "pending"
   },
   "name": "Zapret-Discord-Youtube",

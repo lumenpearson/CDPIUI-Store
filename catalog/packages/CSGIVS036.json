@@ -22,7 +22,10 @@
   "id": "CSGIVS036",
   "kind": "component",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/ValdikSS/GoodbyeDPI/blob/99c403ca62e4e0c0d442386ae604e07edc9fa782/LICENSE",
+      "https://github.com/basil00/WinDivert/blob/v1.4.3/LICENSE"
+    ],
     "review": "pending"
   },
   "name": "GoodbyeDPI",

@@ -21,7 +21,9 @@
   "id": "CSTYFL050",
   "kind": "component",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/Flowseal/tg-ws-proxy/blob/cc00c6d040216a07f32d95e39fff524edef2de70/LICENSE"
+    ],
     "review": "pending"
   },
   "name": "TG WS Proxy",

@@ -50,7 +50,12 @@
   "id": "ASPEWK002",
   "kind": "addon",
   "license": {
-    "references": [],
+    "references": [
+      "https://github.com/wiresock/proxifyre/blob/0e641dace3b83ffcc96fbc5fc8b610a09beda4ce/LICENSE",
+      "https://github.com/wiresock/ndisapi/blob/d9896b0ff8c83210f0ac1e5a88d608be7c34fc5b/LICENSE",
+      "https://www.ntkernel.com/windows-packet-filter/licensing/",
+      "https://visualstudio.microsoft.com/license-terms/vs2022-cruntime/"
+    ],
     "review": "pending"
   },
   "name": "ProxiFyre",

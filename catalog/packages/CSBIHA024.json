@@ -21,8 +21,10 @@
   "id": "CSBIHA024",
   "kind": "component",
   "license": {
-    "references": [],
-    "review": "pending"
+    "references": [
+      "https://github.com/hufrea/byedpi/blob/7efde1b1296eaaa187b70e951894dde17527489c/LICENSE"
+    ],
+    "review": "reviewed"
   },
   "name": "ByeDPI",
   "platforms": [

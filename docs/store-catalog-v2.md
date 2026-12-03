@@ -11,7 +11,7 @@ Use the [author forms](author-submissions.md). The bot checks the form and expla
 - Record license terms and a public reference. A license review covers linked third-party binaries, installers and data as applicable. Redistribution of package files to a mirror requires permission in the applicable terms.
 - Record dependencies using existing IDs. Describe actions by their defined names. Submit changes to publisher identity or to installation actions for explicit maintainer review.
 
-The 17 migrated asset entries preserve the exact v1 URLs, digests, file sizes and installer fingerprints. The v2 records resolve the GoodbyeDPI and NoDPI extraction roots to literal paths inspected in the exact pinned ZIP files. Their package license review is marked `pending` until the corresponding terms and distribution decisions are recorded.
+The 17 migrated asset entries preserve the exact v1 URLs, digests, file sizes and installer fingerprints. The v2 records resolve the GoodbyeDPI and NoDPI extraction roots to literal paths inspected in the exact pinned ZIP files. See the [pilot license review](store-v2-license-review.md) for per-package evidence and distribution decisions.
 
 ## Registry contract
 
